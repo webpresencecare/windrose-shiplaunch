@@ -147,6 +147,7 @@ test( 'the Windrose plugins change nothing until chosen; then a French site in a
 	const alternates = await page.locator( 'link[rel="alternate"][hreflang]' ).evaluateAll( ( links ) =>
 		links.map( ( link ) => `${ link.hreflang } ${ link.href }` ).sort()
 	);
-	expect( alternates ).toEqual( [ `en ${ BASE }`, `fr ${ BASE }fr/` ] );
+	// Since Multisite Language Switcher 3.2.0, x-default too: the network's main site.
+	expect( alternates ).toEqual( [ `en ${ BASE }`, `fr ${ BASE }fr/`, `x-default ${ BASE }` ] );
 	expect( ( await content( page, state.postUrl ) ).html ).toBe( state.post.html );
 } );

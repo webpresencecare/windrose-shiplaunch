@@ -9,7 +9,8 @@
 # Also writes dist/windrose-suite.txt (what is inside, for the release notes).
 #
 # Usage: bin/build-zip.sh [vX.Y.Z]
-#   CORE=nightly (default: the 7.2 nightly) or CORE=<version> (for example 7.2 once released)
+#   CORE=latest (default: the newest WordPress release, asked from wordpress.org), CORE=<version> (for example 7.2.1)
+#   or CORE=nightly (the nightly build: the next WordPress version, for tests only)
 #   PLUGINS=release (default) or PLUGINS=local (working copies next to this one, in ../<slug>)
 #   GH_TOKEN: optional, only to raise GitHub's limit for anonymous API calls (CI passes the workflow's own token).
 set -euo pipefail
@@ -19,7 +20,7 @@ root=$PWD
 name=windrose-suite
 plugins=(windrose-helm windrose-anchors windrose-sabir)
 org=webpresencecare
-core=${CORE:-nightly}
+core=${CORE:-latest}
 source_mode=${PLUGINS:-release}
 
 version=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' wp-content/install.php | awk '{print $NF}')
@@ -48,6 +49,10 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/download" "$root/dist"
 
 # 1. Core.
+if [ "$core" = latest ]; then
+	core=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | json "d['offers'][0]['version']")
+	[[ $core =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "wordpress.org did not name its newest release ($core)." >&2; exit 1; }
+fi
 if [ "$core" = nightly ]; then
 	core_url=https://wordpress.org/nightly-builds/wordpress-latest.zip
 else

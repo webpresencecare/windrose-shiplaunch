@@ -51,7 +51,7 @@ When the last task is done, the screen shows the new sites' addresses and closes
 - **New sites** get WordPress's default content: Network Admin, Settings, "New Site Settings" (First Post, First Page, First Comment) changes it. Sites created by the Set up screen have it in their own language. Sites added later through Sites, Add Site get it in the language of the administrator who adds them, and their first post's text in the installer's language, which WordPress stored for the whole network (WordPress's own behaviour): change "First Post" there, or edit the post. That stored first post is saved without blocks, so it opens as a Classic block in the editor; the Set up screen's sites get theirs in blocks.
 - **Language switcher**: add the **Language item** block (Windrose Sabir) to the Navigation block in the header of each language site (Site Editor, Patterns, Header). Site Health on each site says whether the header has one.
 - **Updates of Windrose plugins** come from their GitHub releases, like other plugin updates (Dashboard, Updates).
-- **Multisite Language Switcher** comes from wordpress.org. Version 3.0.3 logs deprecation notices on PHP 8.4 and newer when debugging is on (harmless, fixed in 3.1.0). Windrose Sabir's Copy brings its own importers, so MSLS's own content import is not needed.
+- **Multisite Language Switcher** comes from wordpress.org (Windrose Sabir is tested with 3.2.0). Windrose Sabir's Copy brings its own importers, so MSLS's own content import is not needed.
 
 ## Installing with WP-CLI
 

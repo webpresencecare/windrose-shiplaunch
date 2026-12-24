@@ -1,5 +1,5 @@
 # Checks every push to main and every pull request: php -l on PHP 8.4 and 8.5, WordPress coding standards, PHPStan
-# level 8 on PHP 8.4, the shell scripts' syntax, PHPUnit (single site) on the WordPress nightly with PHP 8.4 and 8.5,
+# level 8 on PHP 8.4, the shell scripts' syntax, PHPUnit (single site) on the newest WordPress release and the nightly with PHP 8.4 and 8.5,
 # and an installation of the built zip with WP-CLI (the drop-in must leave a network). The Playwright test of the
 # installer screens and the Set up screen runs locally. A green tick before tagging; "Run workflow" checks again by hand.
 #
@@ -66,12 +66,14 @@ jobs:
           exit $status
 
   phpunit:
-    name: PHPUnit (PHP ${{ matrix.php }}, WordPress nightly)
+    name: PHPUnit (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: [ '8.4', '8.5' ]
+        # release: the newest WordPress release (the version the zip carries); nightly: the next version, to see changes coming.
+        wp: [ release, nightly ]
     services:
       mariadb:
         image: mariadb:11.8
@@ -97,7 +99,9 @@ jobs:
           tools: composer:v2
           extensions: mysqli, zip, intl, sodium
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - name: WordPress nightly and its test library
+      - name: WordPress and its test library
+        env:
+          WP_BUILD: ${{ matrix.wp }}
         run: bash bin/install-wp-tests.sh "$RUNNER_TEMP/wp"
       - name: PHPUnit
         env:
@@ -143,7 +147,7 @@ jobs:
           echo "$(curl -fsSL "$base/wp-cli-nightly.phar.sha512")  $RUNNER_TEMP/wp-cli.phar" | sha512sum -c -
           sudo install -m 0755 "$RUNNER_TEMP/wp-cli.phar" /usr/local/bin/wp
           wp --version
-      - name: Build the zip (WordPress nightly, latest Windrose releases)
+      - name: Build the zip (newest WordPress release, latest Windrose releases)
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash bin/build-zip.sh

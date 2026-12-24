@@ -67,8 +67,9 @@ test( 'before: the network as it is', async ( { page } ) => {
 		state.before[ key ] = await snapshot( page, url );
 		expect( state.before[ key ].status ).toBe( 200 );
 	}
-	// Multisite Language Switcher links the two posts, and (without language groups) also offers Social as English.
-	expect( state.before.fr.alternates ).toEqual( [ `en-US ${ state.urls.en }`, `en-US ${ SITES.social }`, `fr ${ state.urls.fr }` ].sort() );
+	// Multisite Language Switcher links the two posts. Since its 3.2.0 each language code is printed once (Social, also
+	// English without language groups, is no longer a second en-US link) and x-default names the main site's post.
+	expect( state.before.fr.alternates ).toEqual( [ `en-US ${ state.urls.en }`, `fr ${ state.urls.fr }`, `x-default ${ state.urls.en }` ].sort() );
 	state.links = {
 		en: wp( SITES.main, 'option', 'get', `msls_${ state.en }`, '--format=json' ),
 		fr: wp( SITES.fr, 'option', 'get', `msls_${ state.fr }`, '--format=json' ),
@@ -133,7 +134,7 @@ test( 'then a language group and shared media work', async ( { page } ) => {
 	wp( BASE, 'eval', `$r = Windrose\\Sabir\\Groups::save( 0, 'Languages', array( ${ main }, ${ fr } ), ${ main } ); if ( is_wp_error( $r ) ) { WP_CLI::error( $r->get_error_message() ); }` );
 	const french = await snapshot( page, state.urls.fr );
 	// One English site left among the translations: MSLS writes the short code.
-	expect( french.alternates ).toEqual( [ `en ${ state.urls.en }`, `fr ${ state.urls.fr }` ] );
+	expect( french.alternates ).toEqual( [ `en ${ state.urls.en }`, `fr ${ state.urls.fr }`, `x-default ${ state.urls.en }` ] );
 	expect( french.content ).toBe( state.before.fr.content );
 	expect( ( await snapshot( page, SITES.social ) ).alternates ).toEqual( [] );
 	expect( wp( SITES.main, 'option', 'get', `msls_${ state.en }`, '--format=json' ) ).toBe( state.links.en );

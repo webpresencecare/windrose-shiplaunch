@@ -4,7 +4,7 @@
 
 The distribution zip of **the Windrose Suite** and its installer: WordPress core, unmodified, plus the Windrose plugins and a drop-in that turns the new installation into a network of sites. After logging in, Windrose Helm's **Set up** screen offers the remaining choices (addresses, languages, plugins, privacy).
 
-Requires PHP 8.4 and WordPress 7.2 (the zip carries the 7.2 nightly until 7.2 ships).
+Requires PHP 8.4 and WordPress 7.2. The zip carries the newest WordPress release of the day it is built.
 
 User documentation: [docs/install.md](docs/install.md) (new installations), [docs/existing-networks.md](docs/existing-networks.md) (the plugins on a network that already exists).
 
@@ -14,7 +14,7 @@ User documentation: [docs/install.md](docs/install.md) (new installations), [doc
 
 | Part | Source | Checked |
 |---|---|---|
-| WordPress core | The official zip from wordpress.org (`CORE=nightly` or a version) | Every file against the md5 checksums wordpress.org publishes for that version; no file outside `wp-content/` may be missing or extra |
+| WordPress core | The official zip from wordpress.org (the newest release, `CORE=<version>`, or `CORE=nightly`) | Every file against the md5 checksums wordpress.org publishes for that version; no file outside `wp-content/` may be missing or extra |
 | Windrose Helm, Windrose Anchors, Windrose Sabir (`wp-content/plugins/`) | The latest GitHub release of each (`<slug>.zip`) | sha256 against the digest GitHub publishes for the asset; one `<slug>/` root folder |
 | `wp-content/install.php` | This repository | |
 
@@ -38,7 +38,8 @@ Not done by the drop-in: subdomains (Windrose Helm's Set up screen switches whil
 
 ```
 bin/build-zip.sh [vX.Y.Z]          # dist/windrose-suite.zip and dist/windrose-suite.txt
-CORE=7.2 bin/build-zip.sh          # a released WordPress version instead of the nightly
+CORE=7.2 bin/build-zip.sh          # a given WordPress version instead of the newest release
+CORE=nightly bin/build-zip.sh      # the nightly build (the next WordPress version), for tests only
 PLUGINS=local bin/build-zip.sh     # the working copies in ../windrose-<name> instead of their releases (tests)
 ```
 
@@ -52,7 +53,7 @@ The Playwright tests run against throwaway installations next to a web server wi
 
 The plugins added to an existing site (`tests/e2e/existing-network.spec.mjs`, `existing-single.spec.mjs`, `existing-single-helm.spec.mjs`, on throwaway installations in `existing-e2e/`): an existing network (English, French linked by Multisite Language Switcher, a Social site with a classic theme), and a single site with older content converted with WordPress's own Network Setup. The plugins are uploaded and network-activated in Network Admin; nothing may change until the owner chooses; then a language group (and on the network, a shared image) works.
 
-**On GitHub** (`.github/workflows/ci.yml`): `php -l` on PHP 8.4 and 8.5, PHPCS, PHPStan (PHP 8.4), `bash -n`, PHPUnit (single site) on the WordPress nightly with PHP 8.4 and 8.5, and the zip built from the latest releases and installed with WP-CLI (`tests/install/cli-install.sh`) on PHP 8.4 and 8.5.
+**On GitHub** (`.github/workflows/ci.yml`): `php -l` on PHP 8.4 and 8.5, PHPCS, PHPStan (PHP 8.4), `bash -n`, PHPUnit (single site) on the newest WordPress release and the nightly with PHP 8.4 and 8.5, and the zip built from the latest releases and installed with WP-CLI (`tests/install/cli-install.sh`) on PHP 8.4 and 8.5.
 
 ## Releasing
 

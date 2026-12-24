@@ -203,7 +203,8 @@ test( 'the network works in four languages, with Privacy on, and the Set up scre
 		const alternates = await page.locator( 'link[rel="alternate"][hreflang]' ).evaluateAll( ( links ) =>
 			links.map( ( link ) => `${ link.hreflang } ${ link.href }` ).sort()
 		);
-		expect( alternates ).toEqual( [ `fr ${ BASE }`, ...OTHERS.map( ( other, i ) => `${ other.hreflang } ${ urls[ i ] }` ) ].sort() );
+		// Since Multisite Language Switcher 3.2.0, x-default too: the network's main site.
+		expect( alternates ).toEqual( [ `fr ${ BASE }`, `x-default ${ BASE }`, ...OTHERS.map( ( other, i ) => `${ other.hreflang } ${ urls[ i ] }` ) ].sort() );
 		expect( await page.content() ).not.toContain( 'wp-emoji' );
 	}
 
@@ -222,7 +223,10 @@ test( 'the network works in four languages, with Privacy on, and the Set up scre
 	}
 	// The French first post's page names its translations.
 	await page.goto( wp( BASE, 'eval', 'echo get_permalink( 1 );' ) );
-	const translations = await page.locator( 'link[rel="alternate"][hreflang]' ).evaluateAll( ( links ) => links.map( ( link ) => link.href ) );
+	// The four languages (Multisite Language Switcher 3.2.0 adds a fifth link, x-default).
+	const translations = await page
+		.locator( 'link[rel="alternate"][hreflang]:not([hreflang="x-default"])' )
+		.evaluateAll( ( links ) => links.map( ( link ) => link.href ) );
 	expect( translations ).toHaveLength( 4 );
 	for ( const url of urls ) {
 		expect( translations.some( ( href ) => href.startsWith( url ) && ! href.endsWith( `${ url }` ) ) ).toBe( true );
