@@ -10,7 +10,7 @@
  * lines to add by hand when a file cannot be written. Then this file deletes itself: from then on the network behaves
  * like vanilla WordPress (new sites get core's default content). It replaces no core function.
  *
- * Version: 0.2.0
+ * Version: 0.2.1
  *
  * @package Windrose\Shiplaunch
  */
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WINDROSE_SHIPLAUNCH_VERSION', '0.2.0' );
+define( 'WINDROSE_SHIPLAUNCH_VERSION', '0.2.1' );
 
 add_action( 'wp_install', 'windrose_shiplaunch_install' );
 

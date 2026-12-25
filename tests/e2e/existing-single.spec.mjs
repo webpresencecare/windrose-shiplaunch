@@ -3,16 +3,26 @@
  * (docs/existing-networks.md): a site with a post and a page two months old, /%postname%/ permalinks, an image.
  * Checks the gotchas the documentation names (no subdirectories for a site with posts older than a month unless
  * ALLOW_SUBDIRECTORY_INSTALL; the main site's post addresses change, old ones redirect), that the plugins change
- * nothing until chosen, then a French site in a language group. Runs on a throwaway single
- * site installation in existing-e2e/ (WINDROSE_E2E_HOST: the host, default localhost).
+ * nothing until chosen, then a French site in a language group. Runs on a throwaway single site installation served at
+ * /existing-e2e/ of the host (WINDROSE_E2E_HOST: the host, default localhost; WINDROSE_E2E_EXISTING_PATH: the
+ * installation's folder; WINDROSE_E2E_ZIPS: the folder of the three plugin zips to upload; the two folders have no
+ * default).
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
+/** A folder setting the test cannot run without. No default: the test never works in a folder nobody named. */
+function setting( name, what ) {
+	if ( ! process.env[ name ] ) {
+		throw new Error( `${ name } is not set: ${ what }.` );
+	}
+	return process.env[ name ];
+}
+
 const BASE = `https://${ process.env.WINDROSE_E2E_HOST ?? 'localhost' }/existing-e2e/`;
-const PATH = '/var/www/html/web/existing-e2e';
-const ZIPS = '/var/www/html/tools/.existing-zips';
+const PATH = setting( 'WINDROSE_E2E_EXISTING_PATH', 'the folder of the throwaway installation served at /existing-e2e/ of the host' );
+const ZIPS = setting( 'WINDROSE_E2E_ZIPS', 'the folder of the plugin zips the test uploads (windrose-helm.zip, windrose-anchors.zip, windrose-sabir.zip)' );
 const PASS = 'Windrose-existing-throwaway-3e9';
 
 function wp( url, ...args ) {

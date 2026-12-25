@@ -1,16 +1,25 @@
 /**
  * The end-to-end installation test: unzip, run the installer (in French) and the Set up screen (French main site
  * kept, German (Switzerland), Italian and Esperanto added), land in a working four-language network with Privacy on.
- * Runs on a throwaway installation (folder web/shiplaunch-e2e/, database shiplaunch_e2e), never on a site in use.
- * WINDROSE_E2E_HOST: the host (default localhost).
+ * Runs on a throwaway installation, never on a site in use: the distribution unzipped, with a wp-config.php for an
+ * empty database, served at /shiplaunch-e2e/ of the host. WINDROSE_E2E_HOST: the host (default localhost);
+ * WINDROSE_E2E_INSTALL_PATH: the installation's folder (no default).
  */
 import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 
+/** A folder setting the test cannot run without. No default: the test never works in a folder nobody named. */
+function setting( name, what ) {
+	if ( ! process.env[ name ] ) {
+		throw new Error( `${ name } is not set: ${ what }.` );
+	}
+	return process.env[ name ];
+}
+
 const HOST = process.env.WINDROSE_E2E_HOST ?? 'localhost';
 const BASE = `https://${ HOST }/shiplaunch-e2e/`;
-const PATH = '/var/www/html/web/shiplaunch-e2e';
+const PATH = setting( 'WINDROSE_E2E_INSTALL_PATH', 'the folder of the throwaway installation served at /shiplaunch-e2e/ of the host' );
 const USER = 'owner';
 // The languages added in Set up: locale, name in the language list, address part Set up proposes, and the address
 // and title kept (Esperanto's are typed in, to check the screen's own values are used).

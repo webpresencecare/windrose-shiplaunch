@@ -3,15 +3,24 @@
  * site English, /fr/ French, /social/ with a classic theme, Multisite Language Switcher (from wordpress.org) linking an
  * English and a French post, an image. Helm, Anchors and Sabir are uploaded and network-activated in Network Admin as
  * a person would; nothing may change until the owner chooses (no Set up screen, links and pages as before); then a
- * language group and shared media work. Runs on a throwaway network installation
- * in existing-e2e/ (WINDROSE_E2E_HOST: the host, default localhost).
+ * language group and shared media work. Runs on a throwaway network installation served at /existing-e2e/ of the host
+ * (WINDROSE_E2E_HOST: the host, default localhost; WINDROSE_E2E_EXISTING_PATH: the installation's folder;
+ * WINDROSE_E2E_ZIPS: the folder of the three plugin zips to upload; the two folders have no default).
  */
 import { execFileSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
 
+/** A folder setting the test cannot run without. No default: the test never works in a folder nobody named. */
+function setting( name, what ) {
+	if ( ! process.env[ name ] ) {
+		throw new Error( `${ name } is not set: ${ what }.` );
+	}
+	return process.env[ name ];
+}
+
 const BASE = `https://${ process.env.WINDROSE_E2E_HOST ?? 'localhost' }/existing-e2e/`;
-const PATH = '/var/www/html/web/existing-e2e';
-const ZIPS = '/var/www/html/tools/.existing-zips';
+const PATH = setting( 'WINDROSE_E2E_EXISTING_PATH', 'the folder of the throwaway installation served at /existing-e2e/ of the host' );
+const ZIPS = setting( 'WINDROSE_E2E_ZIPS', 'the folder of the plugin zips the test uploads (windrose-helm.zip, windrose-anchors.zip, windrose-sabir.zip)' );
 const PASS = 'Windrose-existing-throwaway-3e9';
 const SITES = { main: BASE, fr: `${ BASE }fr/`, social: `${ BASE }social/` };
 
