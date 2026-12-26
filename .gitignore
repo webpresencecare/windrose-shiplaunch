@@ -4,9 +4,12 @@
 /DONE.md
 /notes.md
 
-# Dependencies. build/ IS committed: the release zip ships it as built and tested.
+# Dependencies: the check tools Composer installs, and the packages of the browser tests.
 node_modules
 /vendor/
+
+# The distribution zip and the list of what is inside (bin/build-zip.sh).
+dist/
 *.zip
 
 # Test output.
@@ -23,4 +26,3 @@ desktop.ini
 .vscode/
 *.swp
 *~
-dist/

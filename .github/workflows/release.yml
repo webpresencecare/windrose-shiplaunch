@@ -1,10 +1,10 @@
-# Publishes a GitHub release when a version tag is pushed (GitHub Desktop: History, right-click the commit, Create
-# Tag, then Push). The tag must match the installer drop-in's version. The release carries windrose-suite.zip
-# (root folder windrose/: WordPress core checked against wordpress.org's checksums, the latest releases of Windrose
-# Helm, Anchors and Sabir checked against GitHub's digests, the drop-in) and windrose-suite.txt (what is inside).
-# WordPress core: the newest release at that moment (bin/build-zip.sh asks wordpress.org; CORE=<version> for another).
-# The plugin releases are public; the workflow's own token only raises GitHub's API limit. The zip built here (core and plugin releases of
-# this moment) is installed with WP-CLI before it is published, as in ci.yml.
+# Publishes a GitHub release when a version tag (vX.Y.Z, the installer drop-in's version) is pushed. The release carries
+# windrose-suite.zip (root folder windrose/: WordPress core checked against wordpress.org's checksums, the latest
+# releases of Windrose Helm, Anchors and Sabir checked against GitHub's digests, the drop-in) and windrose-suite.txt
+# (what is inside). WordPress core: the newest release at that moment (bin/build-zip.sh asks wordpress.org;
+# CORE=<version> for another). The plugin releases are public; the workflow's own token only raises GitHub's API limit.
+# The zip built here (core and plugin releases of this moment) is installed with WP-CLI before it is published, as in
+# ci.yml.
 name: Release
 
 on:

@@ -1,7 +1,8 @@
 # Checks every push to main and every pull request: php -l on PHP 8.4 and 8.5, WordPress coding standards, PHPStan
-# level 8 on PHP 8.4, the shell scripts' syntax, PHPUnit (single site) on the newest WordPress release and the nightly with PHP 8.4 and 8.5,
-# and an installation of the built zip with WP-CLI (the drop-in must leave a network). The Playwright test of the
-# installer screens and the Set up screen runs locally. A green tick before tagging; "Run workflow" checks again by hand.
+# level 8 on PHP 8.4, the shell scripts' syntax, PHPUnit (single site) on the newest WordPress release and the nightly
+# with PHP 8.4 and 8.5, and an installation of the built zip with WP-CLI (the drop-in must leave a network). The
+# Playwright tests of the installer screens, the Set up screen and the plugins on existing sites run locally. A green
+# tick before tagging; "Run workflow" checks again by hand.
 #
 # The zip holds the latest releases of the public Windrose plugin repositories; the workflow's own token only raises
 # GitHub's API limit.
@@ -54,7 +55,13 @@ jobs:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: composer install (tried again when GitHub refuses a download)
+        run: |
+          for try in 1 2 3 4; do
+            composer install --prefer-dist --no-interaction --no-progress && exit 0
+            [ "$try" = 4 ] || sleep $(( try * 30 ))
+          done
+          exit 1
       - name: PHPCS
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: PHPStan level 8
@@ -98,7 +105,13 @@ jobs:
           coverage: none
           tools: composer:v2
           extensions: mysqli, zip, intl, sodium
-      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: composer install (tried again when GitHub refuses a download)
+        run: |
+          for try in 1 2 3 4; do
+            composer install --prefer-dist --no-interaction --no-progress && exit 0
+            [ "$try" = 4 ] || sleep $(( try * 30 ))
+          done
+          exit 1
       - name: WordPress and its test library
         env:
           WP_BUILD: ${{ matrix.wp }}

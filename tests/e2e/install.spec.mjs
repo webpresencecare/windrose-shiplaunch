@@ -28,7 +28,8 @@ const OTHERS = [
 	{ locale: 'it_IT', option: /^Italiano \(Italian\)$/, label: 'Italiano', path: 'it', hreflang: 'it', title: 'Windrose e2e - IT' },
 	{ locale: 'eo', option: /^Esperanto$/, label: 'Esperanto', path: 'eo', hreflang: 'eo', title: 'Windrose e2e - EO', typed: { path: 'esperanto', title: 'Windrose en Esperanto' } },
 ];
-// The throwaway installation is deleted after the run, so a fixed password is fine (also lets a run with --keep resume).
+// The throwaway installation is deleted after the run, so a fixed password is fine (and a run can use an installation
+// that is already there).
 const PASS = 'Windrose-e2e-throwaway-7c41';
 
 /** WP-CLI on the throwaway installation. */

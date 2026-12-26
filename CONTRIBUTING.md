@@ -16,11 +16,12 @@ Thank you for looking. Windrose Shiplaunch is part of [the Windrose Suite](https
 Please open an issue first, so we can agree on the approach. Then:
 
 - Target WordPress 7.2+ and PHP 8.4+.
-- Never modify WordPress core or third-party plugins: hooks, filters and public APIs only.
-- Follow the naming conventions (prefix `windrose`, `Windrose\<Name>` namespace, `windrose-<name>` text domain).
-- All user-facing strings translatable, US English, `sprintf` with numbered placeholders and `/* translators: */` comments.
-- No external request without the site owner's opt-in; no telemetry; no custom tables.
-- Check capabilities on the target site for every cross-site action; nonces; sanitize input, escape output.
+- WordPress core goes into the zip unmodified, and the plugins as their releases are: `bin/build-zip.sh` checks both against published checksums. A change to a plugin belongs in that plugin's repository.
+- The installer drop-in (`wp-content/install.php`) only defines functions and hooks core's `wp_install` action: it replaces no core function, and it does nothing on the other admin screens that load the file. It has no namespace and no classes: every function starts with `windrose_shiplaunch_`, the one constant with `WINDROSE_SHIPLAUNCH_`.
+- All user-facing strings translatable with the text domain `windrose-shiplaunch`, US English, `sprintf` with numbered placeholders and `/* translators: */` comments.
+- The drop-in makes no request to another server, sends no telemetry and creates no table of its own (the network tables are WordPress's).
+- Escape what the report prints. The lines written into `wp-config.php` and `.htaccess` are built from the address the drop-in has checked, and when a file cannot be written the report shows the lines to add by hand.
+- Shell scripts start with `set -euo pipefail`.
 
 ## Checks
 
