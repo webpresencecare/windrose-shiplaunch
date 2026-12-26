@@ -93,6 +93,9 @@ test( 'the installer turns the new site into a network and removes itself', asyn
 } );
 
 test( 'after logging in, the Set up screen opens; the steps set up French with German, Italian and Esperanto', async ( { page } ) => {
+	// The site was installed in French, and the plugins carry a French translation: the administrator's own language
+	// is set to English, so the labels this test names are the ones on the screen. The site stays French.
+	wp( BASE, 'user', 'meta', 'update', USER, 'locale', 'en_US' );
 	await login( page );
 	await expect( page ).toHaveURL( /wp-admin\/network\/admin\.php\?page=windrose-helm-setup$/ );
 	await expect( page.locator( '.windrose-helm-setup h1' ) ).toBeVisible();

@@ -13,7 +13,7 @@ class InstallerTest extends WP_UnitTestCase {
 
 	public function test_it_hooks_wp_install_only(): void {
 		$this->assertSame( 10, has_action( 'wp_install', 'windrose_shiplaunch_install' ) );
-		$this->assertSame( '0.2.2', WINDROSE_SHIPLAUNCH_VERSION );
+		$this->assertSame( '0.2.3', WINDROSE_SHIPLAUNCH_VERSION );
 	}
 
 	public function test_addresses_with_a_port_or_without_a_host_stay_single_sites(): void {
