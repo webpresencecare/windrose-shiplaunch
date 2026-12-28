@@ -130,7 +130,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '8.4', '8.5', '8.6' ]
+        # Not on PHP 8.6 yet: the zip holds the plugins' newest releases, and those of 2026-12-28 still give one
+        # deprecation there (a constant renamed since). Add '8.6' once Helm, Anchors and Sabir have new releases.
+        php: [ '8.4', '8.5' ]
     services:
       mariadb:
         image: mariadb:11.8
